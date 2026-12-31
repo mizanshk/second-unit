@@ -1,0 +1,56 @@
+/* ---------- above the timeline ---------- */
+.timeline-head { container: timeline / inline-size; }
+.scene-tools, .zoom { flex: none; display: flex; align-items: center; }
+.scene-tools { margin-inline-end: auto; }
+.zoom { position: relative; margin-inline-start: 2px; padding-inline-start: 8px; }
+.zoom::before { content: ""; position: absolute; left: -1px; top: calc(50% - 8px); width: 1px; height: 16px; background: var(--press); }   /* as tall as the icons */
+.zoom-slider { position: relative; width: 88px; height: 28px; padding: 0 6px; display: flex; align-items: center; cursor: default; touch-action: none; }
+.zoom-slider i { position: relative; flex: 1; height: 2px; border-radius: 1px; background: linear-gradient(90deg, var(--text-2) calc(var(--at) * 100%), rgb(var(--ink) / 0.16) 0); }
+.zoom-slider i::after { content: ""; position: absolute; top: -4px; left: calc(var(--at) * 100%); width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--solid-off); box-shadow: 0 0 0 2px var(--panel-solid); }
+.zoom-slider:is(:hover, :active) i::after { background: var(--solid); }
+.zoom-slider:focus-visible { outline: none; }
+.zoom-slider:focus-visible i::after { outline: var(--focus-ring); outline-offset: 3px; }
+
+/* ---------- the part in view ---------- */
+/* It scrolls without a bar. What is sticky in it counts from the end of its padding, so -32 px is its left side. The number at the playhead stands 4 px above the row and has an edge around it, so there is that much more room at the top. */
+.plot-area { position: relative; margin-top: -5px; padding-top: 5px; overflow: auto hidden; scrollbar-width: none; overscroll-behavior: contain; overflow-anchor: none; }
+.plot-area[data-trimming="true"] :is(.playhead, .add-here) { visibility: hidden; }
+.lead { position: absolute; top: 0; bottom: 0; width: 1px; margin-left: -0.5px; background: rgb(var(--ink) / 0.4); box-shadow: 0 0 0 0.5px var(--ring); pointer-events: none; }   /* where the playhead would go */
+:root[data-theme="light"] .lead { box-shadow: 0 0 0 0.5px var(--rim); }   /* so it also shows over a dark still */
+.lead[hidden] { display: none; }
+.snap-line { position: absolute; z-index: 3; top: 0; bottom: 0; width: 1px; margin-left: -0.5px; background: var(--snap); pointer-events: none; }
+
+/* ---------- the ends of a scene ---------- */
+.trims { position: absolute; top: 28px; left: 0; right: 0; height: 46px; pointer-events: none; }
+/* A handle is the edge of its scene, and lies under the keyframe that stands there. */
+.trim { position: absolute; z-index: 0; top: 0; width: 12px; height: 46px; cursor: ew-resize; pointer-events: auto; touch-action: none; }
+.trim i { position: absolute; inset: 0 auto 0 0; width: 4px; border-radius: 1px; background: var(--rim); box-shadow: 0 0 0 1px var(--ring); transition: background-color 80ms ease-out; }
+.trim:is([data-held], :active) i { background: var(--white); }
+.trim:focus-visible { outline: none; }
+.trim:focus-visible i { background: var(--white); outline: 2px solid var(--rim); outline-offset: 2px; }
+/* It is taken hold of inside its scene, and outside of one that is too short. */
+.trim[data-edge="end"][data-place="inside"], .trim[data-edge="start"][data-place="outside"] { margin-left: -12px; }
+.trim[data-edge="end"][data-place="inside"] i, .trim[data-edge="start"][data-place="outside"] i { left: 8px; }
+/* At the ends of the film there is more to take hold of outside. */
+.trim[data-place="beside"] { width: 18px; }
+.trim[data-place="beside"] i { left: 14px; border-radius: 4px 0 0 4px; }
+.trim[data-edge="start"][data-place="beside"] { margin-left: -14px; }
+.trim[data-edge="end"][data-place="beside"] { margin-left: -10px; }   /* up to the "+" */
+.trim[data-edge="end"][data-place="beside"] i { left: 6px; border-radius: 0 4px 4px 0; }
+.trim-part { position: absolute; top: 0; height: 46px; background: rgb(var(--ink) / 0.12); box-shadow: inset 0 0 0 1px rgb(var(--ink) / 0.3); }
+.trim-part[data-goes="true"] { background: var(--veil); box-shadow: none; }
+.trim-long { position: absolute; z-index: 3; top: 13px; margin-left: 18px; padding: 0 8px; border-radius: var(--of-label); background: var(--chip-solid); box-shadow: var(--edge-on); font-size: var(--small); line-height: 20px; white-space: nowrap; }
+.trim-long[data-edge="end"] { margin-left: -14px; transform: translateX(-100%); }
+
+/* ---------- moving a scene ---------- */
+.plot-area:has(.scene-card), .plot-area:has(.scene-card) * { cursor: grabbing !important; }
+.scene-left { position: absolute; z-index: 2; top: 28px; height: 46px; background: var(--veil); pointer-events: none; }
+.scene-card { position: absolute; z-index: 4; top: 26px; height: 50px; border-radius: var(--of-field); overflow: hidden; background: var(--chip-solid); box-shadow: 0 0 0 1px rgb(var(--ink) / 0.24), 0 8px 24px var(--ring); pointer-events: none; }
+.scene-card canvas { display: block; height: 100%; }
+.scene-card span { position: absolute; inset: 0 0 auto; padding: 2px 8px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--small); line-height: 20px; background: linear-gradient(var(--veil), transparent); }
+.drop-line { position: absolute; z-index: 3; top: 24px; width: 3px; height: 54px; margin-left: -1.5px; border-radius: 1.5px; background: var(--white); box-shadow: 0 0 0 1px var(--veil); pointer-events: none; }
+
+@media (hover: hover) and (pointer: fine) { .trim:hover i { background: var(--white); } }
+/* The slider goes first: the buttons beside it do the same. Then the word that says what this is. */
+@container timeline (max-width: 520px) { .zoom-slider { display: none; } kbd { display: none; } .button:has(kbd) { padding-inline-end: 8px; } }
+@container timeline (max-width: 400px) { b { display: none; } .button.icon { width: 28px; padding: 0; } }

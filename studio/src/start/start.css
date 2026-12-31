@@ -1,0 +1,67 @@
+/* ---------- before there is a film ---------- */
+/* The clip fills the window, also behind the top bar. In a tall one it only grows as long as its words fit, which wander between
+   8 and 80% of its width, and its edges fade into the same black. */
+.start { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--black); }
+.start video { --wide: min(max(100vw, 100vh * 16 / 9), 124vw); position: absolute; left: min(0px, 50vw - var(--wide) * 0.44); top: 50%; width: var(--wide); aspect-ratio: 16 / 9; translate: 0 -50%; }
+@media (max-aspect-ratio: 13 / 9) { .start video { top: 46%; mask-image: linear-gradient(transparent, black 12%, black 88%, transparent); } }
+.start::before { --line: calc(max(24px, 6vh) + 76px); --soft: min(150px, 24vh); content: ""; position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity 280ms var(--ease);   /* so that the bar and the line can be read over a light page */
+  background: linear-gradient(to top, color-mix(in srgb, var(--black) 96%, transparent) var(--line), color-mix(in srgb, var(--black) 78%, transparent) calc(var(--line) + var(--soft) * 0.25), color-mix(in srgb, var(--black) 40%, transparent) calc(var(--line) + var(--soft) * 0.55), color-mix(in srgb, var(--black) 10%, transparent) calc(var(--line) + var(--soft) * 0.85), transparent calc(var(--line) + var(--soft))),
+    linear-gradient(color-mix(in srgb, var(--black) 85%, transparent), color-mix(in srgb, var(--black) 62%, transparent) 32px, color-mix(in srgb, var(--black) 28%, transparent) 64px, color-mix(in srgb, var(--black) 6%, transparent) 96px, transparent 116px); }
+.start:has(.opening)::before { opacity: 1; }
+.start-say { anchor-name: --say; z-index: 1; position: absolute; inset: auto 12px max(24px, 6vh); display: grid; justify-items: center; gap: 10px; color: var(--text-2); text-align: center; }
+.start-say .to-say { margin: 0; color: var(--text); }
+.app:has(> .start) ol.toasts[data-sonner-toaster] { bottom: calc(anchor(--say top, 60px) + 12px); }   /* a message never covers the button it is about */
+
+/* ---------- the menu behind the mark, and its windows ---------- */
+.main-menu { width: max-content; min-width: 200px; max-width: 280px; }
+.main-menu hr { height: 1px; margin: 4px 14px; border: 0; background: var(--on); }
+.modal-back { position: fixed; inset: 0; z-index: 3; display: grid; place-items: center; padding: 16px; background: var(--behind-window); transition: opacity 280ms var(--ease); @starting-style { opacity: 0; } }
+:root[data-keyed] :is(.modal-back, .modal) { transition: none; }
+/* --in: how much further in than its boxes the words of a window start. Above a text box they start where its words do. In Settings, beside
+   buttons with round ends, 16 px from the edge looks even. */
+.modal:has(.page) { --in: 6px; }
+.modal { width: min(380px, 100%); outline: 0; display: grid; gap: 12px; transition: transform 280ms var(--ease); @starting-style { transform: scale(0.97); } }
+.modal header { height: 28px; display: flex; align-items: center; padding-inline-start: var(--in, 14px); }
+.modal header:has(.back) { gap: 4px; padding: 0; }
+.modal h2 { margin-inline-end: auto; font-weight: 500; }
+/* The arrow and the X themselves stand on the same two lines as the words and the keys. Inside their buttons they have some room around them. */
+.modal .back { margin-inline-start: -2.5px; }
+.modal .shut { margin-inline-end: calc(var(--in, 14px) - 9px); }
+/* A window with two pages, side by side, cut off at its edges. One number says how far it has turned, from 0 to 1. Its size and
+   both pages follow from it, so they stay together, also when it is turned back halfway. The X stays in its corner. */
+@property --turned { syntax: "<number>"; inherits: true; initial-value: 0; }
+.modal:has(.page) {
+  --wide: min(400px, 100vw - 52px); --wide-next: min(556px, 100vw - 52px); --turn: 280ms;
+  position: relative; overflow: clip;
+  width: calc(2 * var(--room) + var(--wide) + var(--turned) * (var(--wide-next) - var(--wide))); height: calc(2 * var(--room) + var(--high) + var(--turned) * (var(--high-next) - var(--high)));
+  transition: --turned var(--turn) cubic-bezier(0.4, 0, 0.1, 1), transform 280ms var(--ease);
+}
+.modal:has(.next:not([inert])) { --turned: 1; }
+.modal > .shut { position: absolute; top: var(--room); right: var(--room); }
+.page { position: absolute; top: var(--room); left: var(--room); width: var(--wide); display: grid; gap: 12px; transform: translateX(calc(var(--turned) * (-1 * var(--wide) - 2 * var(--room)))); }
+.page.next { width: var(--wide-next); transform: translateX(calc((1 - var(--turned)) * (var(--wide) + 2 * var(--room)))); }
+.page[inert] { visibility: hidden; transition: visibility 0s var(--turn); }
+.page.next > header { transition: opacity 160ms var(--ease) 80ms; }   /* it comes in under the X, so it shows once it is past it */
+.page.next[inert] > header { opacity: 0; transition: opacity 80ms ease-out; }
+:root[data-keyed] :is(.page, .page > header) { transition: none; }   /* what a key does happens at once */
+.setting .look { min-width: 116px; }   /* the same size, whatever it says */
+.setting .command { min-height: 28px; padding: 2px 2px 2px 12px; border-radius: 14px; }
+.where { display: flex; gap: 4px; min-width: 0; }
+.where .grey { flex: 0 1 auto; min-width: 0; }
+.shortcuts { max-height: calc(100vh - 116px); padding: 0 var(--in); overflow: auto; scrollbar-width: thin; scrollbar-color: rgb(var(--ink) / 0.2) transparent; }
+.shortcuts > div { columns: 2 220px; column-gap: 32px; }   /* inside what scrolls, so that in a low window they grow down and not to the side */
+.shortcuts:focus-visible { outline-offset: -2px; border-radius: var(--of-row); }
+.shortcuts section { break-inside: avoid; padding-bottom: 12px; }
+.shortcuts h3 { color: var(--text-3); font-size: var(--small); font-weight: 500; line-height: 24px; }
+.shortcuts dl > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 26px; color: var(--text-2); }
+.shortcuts dd { display: flex; gap: 4px; }
+.shortcuts kbd { min-width: 20px; height: 20px; line-height: 20px; }
+.shortcuts kbd:is([data-key="["], [data-key="]"]) { line-height: 18px; }
+.mail { display: grid; gap: 12px; }
+.mail textarea { height: 112px; }
+.mail footer { display: flex; justify-content: flex-end; gap: 4px; }
+
+.spinner { animation: turn 600ms linear infinite; }
+
+@media (prefers-reduced-motion: reduce) { .page { transform: none !important; transition: opacity 160ms var(--ease); } .page[inert] { opacity: 0; transition: opacity 80ms ease-out, visibility 0s 80ms; } }
+@media (prefers-reduced-motion: reduce) { .modal, .modal:has(.page) { transition: none; } .spinner { animation: wait 1.2s ease-in-out infinite alternate; } @keyframes wait { to { opacity: 0.3; } } }

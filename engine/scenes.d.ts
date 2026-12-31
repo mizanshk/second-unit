@@ -1,0 +1,10 @@
+import type { AnyShot, Moment, Scene, Shot } from "./film.js";
+export const OWN: readonly string[];
+export function broughtOver<T>(shot: T): T;
+export function scenesOf(shot: AnyShot): Shot[];
+export function withScenes(shot: AnyShot, scenes: Scene[]): AnyShot;
+export function isWithin(scene: { fps: number; duration: number }, time: number): boolean;
+export function framesOf(shot: AnyShot): number;
+export function frameOf(shot: AnyShot, moment: Moment): number;
+export function momentOf(shot: AnyShot, frame: number): { scene: number; time: number };
+export function whereNoted(note: { scene: number; sceneName?: string; time: number; filmed?: number }, scenes: Shot[]): { scene: number; time: number };

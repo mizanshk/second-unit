@@ -1,0 +1,52 @@
+/* ---------- the open take, beside the film's name ---------- */
+.take-now { min-width: 0; flex: 0 1 auto; margin-inline-start: -10px; display: flex; align-items: center; }
+.take-now > span { margin-inline-end: 3px; color: var(--text-off); }
+.take-now > button { min-width: 0; flex: 0 1 auto; max-width: 240px; padding: 0 4px 0 8px; gap: 2px; }
+.take-now svg { flex: none; color: var(--text-3); }
+
+.popover:has(> .take-menu) { width: 346px; max-width: calc(100vw - 12px); grid-template-columns: minmax(0, 1fr); }
+.take-menu { display: grid; gap: 6px; }
+:is(.takes, .card) .icon[aria-pressed="true"] { color: var(--text); }
+/* What is rarely needed is there for the row in hand. */
+.item .more { display: none; }
+.item:hover .more, :root[data-keyed] .item:focus-within .more { display: grid; }
+.takes input { width: 100%; height: 20px; padding: 0 6px; margin-inline-start: -6px; border: 0; outline: none; border-radius: var(--of-label); background: var(--on); box-shadow: var(--field-on); color: var(--text); font: inherit; }
+.take-foot { display: flex; gap: 6px; padding-top: 2px; }
+.take-foot .button { flex: 1; }
+
+/* ---------- the takes side by side ---------- */
+.compare { position: absolute; z-index: 3; inset: 0; display: flex; flex-direction: column; gap: 6px; background: var(--panel-solid); transition: opacity 160ms var(--ease); @starting-style { opacity: 0; } }
+:root[data-keyed] .compare { transition: none; }
+.compare header { flex: none; height: 28px; display: flex; align-items: center; gap: 6px; }
+.compare header p { min-width: 0; padding-inline-start: 8px; color: var(--text-2); font-size: var(--small); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.compare header > :nth-child(2) { margin-inline-start: auto; }
+.compare header .button > svg { transform: rotate(90deg); margin-inline: -2px -4px; }
+.compare-grid { flex: 1; min-height: 0; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-content: safe center; overflow: hidden auto; scrollbar-width: none; padding: 4px; }   /* the rings have room there */
+.card { position: relative; width: var(--card); }
+.card-main { display: block; width: 100%; border-radius: var(--of-row); color: var(--text-2); font-size: var(--small); text-align: start; transition: transform 160ms var(--ease); }
+:root:not([data-keyed]) .card-main { outline: none; }
+.card-main > :is(canvas, img) { display: block; width: 100%; aspect-ratio: var(--shape); border-radius: var(--of-row); background: var(--row); object-fit: contain; }
+.card-main > canvas { transform: scaleY(-1); opacity: 0; transition: opacity 160ms var(--ease); }
+.card-main > canvas[data-drawn] { opacity: 1; }
+.card-main > span { height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 36px 0 4px; }
+.card-main b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: inherit; }
+.card-main small { flex: none; padding: 0 6px; border-radius: var(--of-pill); background: var(--press); color: var(--text-2); font-size: var(--small); line-height: 16px; }
+.card[data-on="true"] .card-main { color: var(--text); }
+.card .card-star { position: absolute; right: 0; bottom: 3px; }
+.card-check { position: absolute; right: 0; top: 0; width: 40px; height: 40px; display: grid; place-items: center; }
+.card-check i { width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: var(--ring); box-shadow: inset 0 0 0 1.5px var(--white); color: transparent; transition: background-color 80ms ease-out, transform 160ms var(--ease); }
+.card-check svg { width: 14px; height: 14px; stroke-width: 2; }
+.card-check[aria-checked="true"] i { background: var(--white); color: var(--black); }
+.card[data-chosen="true"] canvas { box-shadow: 0 0 0 2px var(--solid); }
+.viewer:has(.compare) :is(.hands-line, .progress, .progress ~ *) { visibility: hidden; }   /* they are about the picture that is covered */
+
+@media (hover: hover) and (pointer: fine) {
+  .card-main:hover { color: var(--text); }
+  .card-check:hover i { background: var(--veil); }
+  .card-check[aria-checked="true"]:hover i { background: var(--white); }
+}
+.card-check:active i { transform: scale(0.95); }
+.card-main:active { transform: scale(0.985); }
+@media (hover: none) { .item .more { display: grid; } }
+@media (max-width: 429px) { .take-now { margin-inline-start: 0; } .take-now > span { display: none; } }   /* without the film's name */
+@media (prefers-reduced-motion: reduce) { .compare, .card-main > canvas { transition: none; } .card-check:active i, .card-main:active { transform: none; } }

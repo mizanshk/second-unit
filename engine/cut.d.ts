@@ -1,0 +1,12 @@
+import type { AnyShot, Box, Scene, Shot } from "./film.js";
+export type Marks = Record<string, Box>;
+export function cut(shot: Shot, from: number, to: number, marks?: Marks): Shot;
+export function reach(shot: Shot, moves?: boolean): [number, number];
+export function free(all: Scene[], words: string, n: number): string;
+export function named(all: Scene[]): Scene[];
+export function split(film: AnyShot, i: number, frame: number, marks?: Marks): AnyShot;
+export function duplicate(film: AnyShot, i: number): AnyShot;
+export function move(film: AnyShot, i: number, to: number): AnyShot;
+export function remove(film: AnyShot, i: number): AnyShot;
+export type Beside = { name?: string; dir: string };
+export function placed(film: AnyShot, scene: Scene, where?: { after?: Beside | null; replace?: Beside; alone?: string }, marks?: (dir: string) => Marks): { film: AnyShot; at: number } | null;

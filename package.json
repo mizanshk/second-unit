@@ -1,0 +1,70 @@
+{
+  "name": "second-unit",
+  "version": "0.1.0",
+  "description": "Your agent makes a video of your web app or website, filmed through a real camera lens. Then you change it by hand.",
+  "keywords": [
+    "video",
+    "film",
+    "camera",
+    "product-video",
+    "demo",
+    "screen-recording",
+    "depth-of-field",
+    "timeline",
+    "agent",
+    "mcp"
+  ],
+  "homepage": "https://secondunit.mizanshaikh.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mizanshk/second-unit.git"
+  },
+  "bugs": {
+    "email": "secondunit@mizanshaikh.com"
+  },
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Mizan Shaikh (https://mizanshaikh.com)",
+  "type": "module",
+  "bin": {
+    "second-unit": "studio/cli.mjs"
+  },
+  "files": [
+    "engine/**/*.js",
+    "engine/**/*.mjs",
+    "engine/**/*.html",
+    "skills",
+    "studio/*.mjs",
+    "studio/new.shot.json",
+    "studio/server",
+    "studio/backgrounds",
+    "studio/dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "os": [
+    "darwin"
+  ],
+  "scripts": {
+    "new": "node studio/new.mjs",
+    "connect": "node studio/cli.mjs connect",
+    "studio": "node studio/start.mjs",
+    "render": "node engine/render.mjs",
+    "capture": "node engine/capture/capture.mjs",
+    "prepack": "node studio/built.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.66.1",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sonner": "^2.0.8",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

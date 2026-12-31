@@ -1,0 +1,22 @@
+/* A row between the scenes and the score, only in a film where the mouse goes somewhere. What stands under it moves down by as much. */
+.desk:has(.clicks) { --timeline: 192px; }
+.track.clicks { top: 76px; height: 28px; }
+.plot:has(> .clicks) .music-row { top: 106px; }
+.lane-names .thin { line-height: 28px; }
+.click { position: absolute; top: 0; height: 28px; margin-left: -6.5px; display: flex; align-items: center; gap: 6px; border-radius: var(--of-label); color: var(--solid); font-size: var(--small); cursor: ew-resize; touch-action: none; }
+.click[data-rests] { cursor: pointer; }
+.click::before { content: ""; position: absolute; inset: 0 -6px; }
+.click i { flex: none; width: 13px; height: 13px; }
+.click svg { display: block; margin: -1.5px 0 0 0.5px; opacity: 0.64; }   /* the ring stands on the moment */
+.click span { white-space: nowrap; }
+.click:is([aria-pressed="true"], [data-held]) { z-index: 1; }
+.click:is([aria-pressed="true"], [data-held]) svg { opacity: 1; }
+.click[data-waits] i { animation: breathe 1.6s ease-in-out infinite; }
+.marker.grip { border-radius: var(--of-label); pointer-events: auto; cursor: move; }
+.stage:has(.grip[data-held]) .marker:is(.aim, .focus) { visibility: hidden; }   /* they would lie on its tip */
+.click-here { pointer-events: none; }
+.click-here svg { filter: drop-shadow(0 0 1px var(--veil)); }
+.click-spot { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--rim); box-shadow: 0 0 0 1.5px var(--white), 0 0 0 3px var(--ring); }
+@media (hover: hover) and (pointer: fine) { .click:hover svg { opacity: 0.92; } }
+@media (prefers-reduced-motion: reduce) { .click[data-waits] i { animation: none; } }
+@keyframes breathe { 50% { opacity: 0.35; } }

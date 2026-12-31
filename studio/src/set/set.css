@@ -1,0 +1,50 @@
+/* ---------- the set view ---------- */
+.screen { position: relative; isolation: isolate; container: screen / inline-size; }
+/* Hidden, not removed: it keeps its canvas and its shaders, so opening it costs nothing. */
+.set { position: absolute; z-index: 1; inset: 0; border-radius: var(--of-row); overflow: hidden; visibility: hidden; pointer-events: none; touch-action: none; --out: 1; }
+.set[data-shown] { visibility: visible; }
+.set[data-open="true"] { pointer-events: auto; }
+.set canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.set[data-cursor="hold"] { cursor: grab; }
+.set[data-cursor="held"] { cursor: grabbing; }
+.set[data-cursor="move"] { cursor: move; }
+.set[data-cursor="point"] { cursor: pointer; }
+.set[data-cursor="pick"] { cursor: crosshair; }
+.set .hint { z-index: 1; cursor: default; }
+.set::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--edge); opacity: var(--out); pointer-events: none; }
+
+/* The lens picture steps into the corner. */
+.stage[data-small] { position: absolute; z-index: 2; right: 12px; bottom: 12px; cursor: pointer; box-shadow: 0 0 0 0.5px var(--veil), 0 8px 24px var(--ring); transition: box-shadow 80ms ease-out; animation: set-lens-in 160ms var(--ease) 80ms both; }
+@keyframes set-lens-in { from { opacity: 0; } }
+
+.set-label { left: 0; top: 0; z-index: 1; display: flex; gap: 6px; opacity: 0; pointer-events: none; transition: opacity 80ms ease-out; }
+.set-label[data-on="true"] { opacity: 1; }
+.set-label span { color: var(--text-2); }
+.set-label b { font-weight: inherit; }
+.set-label :empty { display: none; }
+
+.axis { position: absolute; top: 8px; right: 8px; width: 72px; height: 72px; opacity: var(--out); isolation: isolate; }
+.axis svg { position: absolute; inset: 0; fill: none; stroke-width: 1.5; stroke-linecap: round; }
+/* Across, up and toward the camera: red, green and blue. The blue keeps away from the one that means focus. */
+.axis [data-line] { stroke: color-mix(in srgb, var(--axis) 72%, var(--bg)); }
+.axis :is([data-line="side"], [data-side="side"]) { --axis: oklch(0.68 0.17 24); }
+.axis :is([data-line="top"], [data-side="top"]) { --axis: oklch(0.77 0.16 142); }
+.axis :is([data-line="front"], [data-side="front"]) { --axis: oklch(0.76 0.12 225); }
+.axis .axis-page { fill: rgb(var(--ink) / 0.12); stroke: var(--rim); stroke-width: 1; stroke-linejoin: round; }
+.axis button { position: absolute; left: 25px; top: 25px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; }
+.axis button i { width: 14px; height: 14px; border-radius: 50%; font: 700 9px/14px var(--font); text-align: center; color: var(--bg); background: color-mix(in srgb, var(--axis) calc(var(--depth, 1) * 100%), var(--bg)); transition: transform 80ms ease-out, background-color 80ms ease-out, opacity 80ms ease-out; }
+.axis button[data-side="home"] { z-index: 3; }
+.axis button[data-side="home"] i { width: 5px; height: 5px; background: var(--white); }
+/* Looking along an axis, its letter stands in the middle and the dot makes way. */
+.axis[data-along="true"] button[data-side="home"] i { opacity: 0; }
+
+.set .set-fit { position: absolute; left: 12px; bottom: 12px; background: var(--float); -webkit-backdrop-filter: var(--float-blur); backdrop-filter: var(--float-blur); box-shadow: var(--float-edge); opacity: var(--out); }
+
+@media (hover: hover) and (pointer: fine) {
+  .stage[data-small]:hover { box-shadow: 0 0 0 1.5px var(--rim); }
+  .axis button:hover i { transform: scale(1.15); background: var(--axis, var(--white)); }
+}
+/* A small window has no room for the axis widget. */
+@container screen (max-width: 640px) { .viewing > span { max-width: 120px; } }
+@container screen (max-width: 480px) { .axis { display: none; } }
+@media (prefers-reduced-motion: reduce) { .stage[data-small] { animation: none; } .axis button i { transition: none; } }

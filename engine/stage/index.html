@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Lens stage</title><link rel="icon" href="data:,">
+<style>html,body{margin:0;height:100%;background:#111}canvas{display:block;width:100vw;height:100vh;object-fit:contain}</style>
+<canvas id="c"></canvas>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js" } }</script>
+<script type="module">
+  import { createFilm } from "../film.js";
+  window.film = createFilm(document.getElementById("c"));
+</script>
+</html>

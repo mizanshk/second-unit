@@ -1,0 +1,78 @@
+/* ---------- the bar and the picture ---------- */
+.for-agent { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-3); font-size: var(--small); }
+.for-agent:not(:empty) { margin-inline-end: 8px; }
+.noting { cursor: crosshair; }
+:root[data-keyed] .noting { transition: none; }   /* what a key does happens at once */
+.stage:has(.noting) :is(.marker, .click-here) { display: none; }
+.viewer:has(.noting) .hands-line { opacity: 0; }
+.noting.whole:not(:has(.outline.over)) .scrim { opacity: 0; }
+.screen { container: screen / inline-size; }   /* the side panel takes room from it, and not from the window */
+.mark-name small, .note-box header small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--small); color: var(--text-key); }
+
+/* A pin is the bubble of the ruler with its number in it, and its tail points at the thing. It is read over white pages and
+   black ones, so it is white with a dark edge. Under the pointer it turns into a pencil. */
+.pins { overflow: visible; }
+.pin { position: absolute; isolation: isolate; width: 24px; height: 19px; margin: -24px 0 0 -6px; transform-origin: 6px 24px; border-radius: 6px; display: grid; place-items: center; pointer-events: auto; color: var(--black); font-size: var(--small); font-weight: 500; line-height: 1; transition: transform 160ms var(--ease), opacity 160ms var(--ease); }
+.pin::before, .pin::after, .note-dot::after { content: ""; position: absolute; }
+.pin::before { z-index: -1; inset: -6px -6px -11px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6 -6 36 36' fill='none' stroke-linejoin='round'%3E%3Cpath d='M6 0h12a6 6 0 0 1 6 6v7a6 6 0 0 1-6 6h-6.5L6 24v-5a6 6 0 0 1-6-6V6a6 6 0 0 1 6-6z' stroke='%23000' stroke-opacity='0.35' stroke-width='2'/%3E%3Cpath d='M6 0h12a6 6 0 0 1 6 6v7a6 6 0 0 1-6 6h-6.5L6 24v-5a6 6 0 0 1-6-6V6a6 6 0 0 1 6-6z' fill='%23fff'/%3E%3C/svg%3E"); filter: drop-shadow(0 2px 4px var(--ring)); }
+.pin::after { inset: -3px -2px -6px; }
+.pin > * { grid-area: 1 / 1; display: grid; }
+.pin svg { width: 14px; height: 14px; }
+.pin > span + svg, .pin:has(> span + svg):is(:focus-visible):not([data-open]) > span { opacity: 0; }
+.pin:is(:focus-visible):not([data-open]) > span + svg { opacity: 1; }
+.pin .spinner circle { stroke: var(--ring); opacity: 0.4; }
+.pin .spinner path { stroke: var(--black); }
+.pin[data-state="seen"]::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6 -6 36 36' fill='none' stroke-linejoin='round'%3E%3Cpath d='M6 0h12a6 6 0 0 1 6 6v7a6 6 0 0 1-6 6h-6.5L6 24v-5a6 6 0 0 1-6-6V6a6 6 0 0 1 6-6z' stroke='%23000' stroke-opacity='0.35' stroke-width='8'/%3E%3Cpath d='M6 0h12a6 6 0 0 1 6 6v7a6 6 0 0 1-6 6h-6.5L6 24v-5a6 6 0 0 1-6-6V6a6 6 0 0 1 6-6z' stroke='%23fff' stroke-opacity='0.6' stroke-width='6'/%3E%3Cpath d='M6 0h12a6 6 0 0 1 6 6v7a6 6 0 0 1-6 6h-6.5L6 24v-5a6 6 0 0 1-6-6V6a6 6 0 0 1 6-6z' stroke='%23000' stroke-opacity='0.35' stroke-width='2'/%3E%3Cpath d='M6 0h12a6 6 0 0 1 6 6v7a6 6 0 0 1-6 6h-6.5L6 24v-5a6 6 0 0 1-6-6V6a6 6 0 0 1 6-6z' fill='%23fff'/%3E%3C/svg%3E"); }
+.pin:is([data-state="new"], [data-state="done"]) { pointer-events: none; }
+.pin[data-state="done"] { animation: pin-done 1600ms both; }
+@keyframes pin-done { 0%, 80% { opacity: 1; transform: none; animation-timing-function: ease-out; } 100% { opacity: 0; transform: scale(0.9); } }
+.pin[data-away] { opacity: 0.45; }
+.pin:is([data-open], :focus-visible) { opacity: 1; }
+.pin[data-open] { transform: scale(1.12); }
+.pin:active { transform: scale(0.95); }
+:is(.pin, .note-dot):focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+.pin:focus-visible { outline-offset: 3px; box-shadow: 0 0 0 6px var(--ring); }
+
+/* ---------- the box ---------- */
+.note-box { position: absolute; z-index: 2; width: min(288px, 100% - 16px); display: flex; flex-direction: column; gap: 8px; cursor: default; font-size: var(--small); line-height: 18px; }
+.note-box[data-under] { width: min(288px, 100vw - 16px); }
+.screen:has(.note-box[data-under]) { overflow: visible; z-index: 2; }   /* over the fades of the side panel */
+.note-box > * { flex: none; }
+.note-box header { display: flex; align-items: baseline; gap: 8px; padding: 4px 14px 0; }
+.note-box header b { flex: 0 1 auto; font-weight: inherit; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
+.note-box header small { flex: 1 1 0; min-width: 40px; }
+.note-box .copy-note { flex: none; align-self: center; margin: -6px -10px -6px auto; }   /* its drawing ends where the words below it do */
+.note-said { padding: 0 14px; flex: 0 1 auto; min-height: 18px; display: grid; gap: 6px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; user-select: text; -webkit-user-select: text; cursor: text; }
+.note-said p { color: var(--text-2); overflow-wrap: anywhere; white-space: pre-line; text-wrap: pretty; }
+.note-said p[data-by="agent"] { color: var(--text); }
+.note-box textarea { flex-shrink: 1; min-height: 52px; max-height: 106px; field-sizing: content; scrollbar-width: none; }
+.note-box footer { display: flex; align-items: center; gap: 4px; min-height: 24px; }
+.note-box .delete-note { margin-inline-start: 4px; }   /* its drawing begins where the words above it do */
+.note-box .plain:not(:first-child), .note-box .plain:has(+ .filled) { margin-inline-start: auto; }
+
+/* ---------- the ruler ---------- */
+.desk:has(.noting) .ruler { border-radius: var(--of-field); background: var(--row); cursor: crosshair; }
+.note-dot, .note-stretch { position: absolute; border-radius: var(--of-label); }
+/* The bubble of the button that makes one, without its arrow. */
+.note-dot { top: 14px; width: 14px; height: 14px; margin-left: -7px; color: var(--solid); transition: transform 160ms var(--ease); }
+.note-dot svg { display: block; width: 100%; height: 100%; }
+.note-dot path { fill: var(--panel-solid); }
+.note-dot::after { inset: -10px -5px 0; }
+.note-dot[data-state="question"] { top: 12px; width: 16px; height: 16px; margin-left: -8px; }
+.note-dot[data-state="question"]::before { content: "?"; position: absolute; inset: 0; color: var(--on-solid); font-size: 9px; font-weight: 700; line-height: 14px; }
+.note-dot:is([data-open], [data-state="question"]) path { fill: currentColor; }
+.note-dot:active { transform: scale(0.95); }
+.note-stretch { top: 20px; height: 3px; background: rgb(var(--ink) / 0.5); pointer-events: none; }
+.note-stretch[data-drawn] { top: 0; height: 28px; background: rgb(var(--ink) / 0.16); box-shadow: inset 1px 0 var(--solid), inset -1px 0 var(--solid); border-radius: 2px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .pin:hover { opacity: 1; }
+  .pin:has(> span + svg):hover:not([data-open]) > span { opacity: 0; }
+  .pin:hover:not([data-open]) > span + svg { opacity: 1; }
+  .pin:not(:active, [data-open]):hover { transform: scale(1.08); }
+  .note-dot:not(:active, [data-open]):hover { transform: scale(1.25); }
+}
+@container transport (max-width: 760px) { .copy-notes { padding-inline: 8px; } .copy-notes > span { display: none; } }
+@container transport (max-width: 600px) { .transport:has(.copy-notes, [data-keys="M"]) .icon[aria-label$=" keyframe"] { display: none; } }   /* the timeline is right under them */
+@container transport (max-width: 460px) { .icon[aria-label$=" keyframe"] { display: none; } .transport:has(.copy-notes) .progress { width: 0; margin-inline-end: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .pin, .note-dot { transition: none; } @keyframes pin-done { 0%, 80% { opacity: 1; } 100% { opacity: 0; } } :is(.pin, .note-dot):is(:hover, :active, [data-open]) { transform: none !important; } }

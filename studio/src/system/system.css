@@ -1,0 +1,41 @@
+/* Only where things stand. How they look comes from the studio. */
+.system { height: 100%; margin: 0; padding: 0; overflow: auto; }   /* also an inspector, so that what a row opens stands where it does in the side panel */
+.system + .app { display: contents; }
+.system > .all { max-width: 1120px; margin: 0 auto; padding: 24px 24px 80px; display: grid; gap: 48px; }
+.system header.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.system h1 { font-size: 20px; line-height: 26px; font-weight: 500; }
+.system .all > section { display: grid; gap: 16px; min-width: 0; }
+.system .all > section > h2 { font-weight: 500; }
+.system .all > section > p { margin: 0; max-width: 68ch; color: var(--text-2); text-wrap: pretty; }
+:where(.system) small { font-size: var(--small); color: var(--text-3); }
+.system a { color: inherit; text-underline-offset: 3px; }
+.system .cells { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--least, 240px)), 1fr)); gap: 6px; }
+.system .cell { min-width: 0; padding: 16px; display: grid; gap: 12px; align-content: start; }
+.system .line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
+.system .line > small:last-child { margin-inline-start: auto; }
+.system table { width: 100%; border-collapse: collapse; }
+.system th, .system td { padding: 12px 12px 12px 0; text-align: start; vertical-align: top; box-shadow: inset 0 0.5px 0 var(--press); }
+.system th { font-weight: inherit; font-size: var(--small); color: var(--text-3); }
+.system td > small { display: block; }
+.system .wide { overflow-x: auto; }
+.system td:first-child:nth-last-child(2) { width: 40%; }
+.system .broad { min-width: 760px; }
+.system .shape { display: inline-block; vertical-align: middle; height: 28px; background: var(--press); }
+.system .loupe { position: relative; height: 250px; overflow: hidden; border-radius: var(--of-row); background: var(--bg); }
+.system .loupe > .panel { position: absolute; left: calc(6px / 5.5); top: calc(6px / 5.5); zoom: 5.5; width: 300px; padding: var(--room); }
+.system .loupe svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: var(--in-focus); stroke-width: 1; }
+.system .opens { display: grid; gap: 8px; align-content: start; justify-items: start; }
+.system .opens > .float { width: min(336px, 100%); transition: none; }
+.system .nest > .panel { max-width: 340px; padding: var(--room); }
+.system .nest { padding: 16px; border-radius: var(--of-row); background: var(--bg); }
+.system .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 16px 8px; }
+.system .icons > span { display: grid; justify-items: center; gap: 6px; text-align: center; }
+.system .on-a-picture { padding: 12px; border-radius: var(--of-row); background: linear-gradient(90deg, #e9c46a, #2a6f97); }
+.system .run-of { height: 28px; border-radius: var(--of-field); background: var(--row); overflow: hidden; }
+.system .run-of i { display: block; width: 28px; height: 28px; border-radius: var(--of-field); background: var(--solid); }
+.system ol { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; }
+.system .all > section > ol { gap: 12px; } .system .all > section > ol small { display: block; max-width: 68ch; }
+.system .rows { max-width: 340px; }
+@media (max-width: 640px) { .system > .all { padding: 16px 12px 60px; } }
+.system .run-of { container-type: inline-size; }
+.system td .cell > .choice { justify-self: start; }

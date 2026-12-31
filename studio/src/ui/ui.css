@@ -1,0 +1,165 @@
+/* What the studio is built from. Every part here looks the same wherever it is used, and the place only says where it stands and how
+   wide it is. What is pressed is a pill. What holds something is a rectangle: a panel has 16 px, a row 10, a field 4 px inside of the row 6.
+   Everything stands 10 px from every edge of a panel, since a pill next to a softer corner looks squeezed, and in a row the choices
+   are words alone. */
+
+/* ---------- what opens on top ---------- */
+/* Every menu, window and box has the same room inside. Its words begin 24 px from the edge, its pictures 14 px, and rows, buttons
+   and fields 10 px. What a key opens is there at once. */
+.float, .mark-name, .hint, .tooltip, .toast { background: var(--float); -webkit-backdrop-filter: var(--float-blur); backdrop-filter: var(--float-blur); box-shadow: var(--float-edge); }
+:where(.float) { padding: var(--room); border-radius: var(--of-panel); transition: opacity 160ms var(--ease), transform 160ms var(--ease); @starting-style { opacity: 0; transform: scale(0.97); } }
+:root[data-keyed] .float { transition: none; }
+.popover { position: fixed; z-index: 2; display: grid; gap: 6px; user-select: none; -webkit-user-select: none; cursor: default; }
+.beside { width: min(336px, 100vw - 12px); grid-template-columns: minmax(0, 1fr); align-content: start; overflow: hidden auto; scrollbar-width: none; }   /* it grows out of its row */
+.long { max-height: min(424px, 100vh - 140px); overflow: hidden auto; scrollbar-width: none; scroll-padding: 32px; }   /* a list that may be longer than the window */
+/* Its last rows fade where there are more, as in the side panel. */
+@property --above { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --below { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@supports (animation-timeline: scroll()) {
+  ul.long { mask-image: linear-gradient(transparent, black var(--above) calc(100% - var(--below)), transparent); animation: above linear both, below linear both; animation-timeline: scroll(self); animation-range: 0 10000px, calc(100% - 32px) 100%; }
+  @keyframes above { 0.32%, to { --above: 32px; } }
+  @keyframes below { from { --below: 32px; } }
+}
+
+/* ---------- buttons ---------- */
+.button { position: relative; isolation: isolate; flex: none; height: 24px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; border-radius: var(--of-pill); color: var(--text-2); font-size: var(--small); white-space: nowrap; transition: background-color 80ms ease-out, color 80ms ease-out, transform 160ms var(--ease); }
+.button > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.button:not(:disabled):is(:active, [data-pressed]) { transform: scale(0.97); }
+/* Taller to hit than to look at. Neighbours touch, so there is no dead strip between them. */
+.button::after { content: ""; position: absolute; inset: -6px 0; }
+/* The hover veil is a layer of its own, so it fades without touching the fill under it. */
+.button::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--on); opacity: 0; transition: opacity 80ms ease-out; pointer-events: none; }
+.button[aria-expanded="true"]::before { opacity: 1; }
+.button:where(:has(kbd)) { padding-inline-end: 4px; }
+.button:where([data-size="large"]) { height: 32px; padding: 0 14px; }
+.button:where([data-size="title"]) { font-size: inherit; }   /* a name in the top bar */
+.button:where([data-bright]) { color: var(--text); font-weight: 500; }
+.button:where(.grey) { background: var(--row); }
+.button:where(.filled) { background: var(--solid); color: var(--on-solid); font-weight: 500; }
+.button:where(.filled)::before { content: none; }
+.button:where(.icon) { width: 32px; padding: 0; }
+.button:where([data-lit="true"]) { color: var(--text); }
+.button:where([data-lit="false"]) { color: var(--text-3); }
+.button:where(.icon:has(kbd)) { width: auto; padding: 0 4px 0 8px; }
+.button:where([data-size="round"]) { width: 28px; height: 28px; }
+.button:where([data-on]) { background: var(--chosen, var(--press)); box-shadow: var(--edge-on); color: var(--text); }
+.button:where([data-on])::before { content: none; }
+.button:disabled { color: var(--text-off); }
+.button:where(.filled):disabled { color: var(--on-solid); opacity: 0.35; }
+
+/* ---------- one of a few ---------- */
+.choice { position: relative; flex: none; display: flex; align-items: center; padding: 2px; border-radius: var(--of-pill); background: var(--row); anchor-scope: --picked; }
+.choice button { position: relative; height: 24px; padding: 0 10px; border-radius: var(--of-pill); color: var(--text-2); font-size: var(--small); white-space: nowrap; transition: color 80ms ease-out; }
+.choice span { display: block; overflow: hidden; text-overflow: ellipsis; }
+.choice button::after { content: ""; position: absolute; inset: -4px 0; }
+.choice button:focus-visible { outline-offset: -2px; }
+.choice button[aria-pressed="true"] { color: var(--text); anchor-name: --picked; }
+/* What is chosen lies on one chip, which slides to the next. From the keyboard it is there at once. */
+.choice::before { content: ""; position: absolute; position-anchor: --picked; inset: 2px anchor(right) 2px anchor(left); border-radius: var(--of-pill); background: var(--chosen, var(--press)); box-shadow: var(--edge-on); transition: left 200ms cubic-bezier(0.4, 0, 0.1, 1), right 200ms cubic-bezier(0.4, 0, 0.1, 1); }
+.choice:not(:has([aria-pressed="true"]))::before { content: none; }
+:root[data-keyed] .choice::before { transition: none; }
+@supports not (anchor-scope: --picked) { .choice::before { content: none; } .choice button[aria-pressed="true"] { background: var(--chosen, var(--press)); box-shadow: var(--edge-on); } }
+/* In a row there is no room around a chip, so what is chosen is brighter, at least three times the contrast of the others, and has a short
+   line under it. In a narrow row the words stand closer, and shorten where even that is not enough. What an icon there shows when it is on follows the
+   row's corner. */
+.choice-row { container-type: inline-size; padding: 0 4px 0 14px; gap: 2px; }
+.choice-row .label { margin-inline-end: auto; }
+.row .choice { flex: 0 1 auto; min-width: 0; padding: 0; background: none; }
+.row .choice::before { inset: auto auto 1px calc(anchor(center) - 6px); width: 12px; height: 2px; border-radius: 1px; background: var(--solid); box-shadow: none; }
+@supports not (anchor-scope: --picked) { .row .choice button[aria-pressed="true"] { background: linear-gradient(var(--solid), var(--solid)) 50% calc(100% - 1px) / 12px 2px no-repeat; box-shadow: none; } }
+.row .choice button { min-width: 0; color: var(--text-3); }
+.row .choice button[aria-pressed="true"] { color: var(--solid); }
+.row .button { border-radius: var(--of-field); }
+/* What a word loses at its side the choice gets at its end, so the last one ends where the values do. */
+@container (max-width: 268px) { .row .choice button { padding: 0 7px; } .row .choice { margin-inline-end: 3px; } }
+@container (max-width: 244px) { .row .choice button { padding: 0 4px; } .row .choice { margin-inline-end: 6px; } }
+
+/* ---------- on or off ---------- */
+.switch { position: relative; flex: none; width: 26px; height: 16px; border-radius: 8px; background: rgb(var(--ink) / 0.44); transition: background-color 160ms var(--ease); }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--white); transition: transform 160ms var(--ease), background-color 160ms var(--ease); }
+[aria-checked="true"] > .switch { background: var(--solid); }
+[aria-checked="true"] > .switch::after { transform: translateX(10px); background: var(--on-solid); }
+.switch-row { width: 100%; padding: 0 14px; text-align: start; }
+.switch-row .switch { margin-inline-start: auto; }
+
+/* ---------- a row that opens something, one to type in, and one that holds a point ---------- */
+.open-row { width: 100%; padding: 0 14px; text-align: start; }
+.open-row::after { content: ""; position: absolute; inset: -1px 0; }
+.open-row .value { min-width: 64px; margin: 0; overflow: hidden; text-overflow: ellipsis; }
+.open-row :is(.swatch, .label + .value) { margin-inline-start: auto; }
+.open-row:is(:active, [aria-expanded="true"]) { background: var(--press); }
+.open-row[aria-expanded="true"] .label { color: var(--text); }
+.swatch { flex: none; width: 24px; height: 16px; border-radius: var(--of-pill); box-shadow: var(--edge-picture); }
+/* The words are at the end, as every value is, and lie on a chip while they are typed, as a number does. The pixel under them puts them level with the name. */
+.text-row { gap: 4px; padding: 0 4px 0 14px; cursor: text; }
+.text-row input { flex: 0 1000 auto; field-sizing: content; min-width: 72px; margin-inline-start: auto; height: 24px; padding: 0 10px 1px; border: 0; outline: none; border-radius: var(--of-field); background: none; color: var(--text); font: inherit; text-align: end; text-overflow: ellipsis; }
+.text-row input::placeholder { color: var(--text-key); }
+.text-row input:focus { background: var(--chip-solid); box-shadow: var(--edge-on); }
+.row.text-row input:focus-visible { outline: var(--focus-ring); outline-offset: -1px; }
+.pick-row { padding: 0 4px 0 14px; }
+.pick-row .label { flex: none; }
+.pick-row[data-pick="focus"] .button[aria-pressed="true"] { color: var(--in-focus); }
+.pick-value { margin-inline-start: auto; min-width: 0; max-width: 160px; padding: 0 4px 0 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pick-row[data-pick="focus"] .pick-value::before { content: ""; display: inline-block; width: 4px; height: 4px; margin-inline-end: 6px; border-radius: 50%; vertical-align: 3px; background: var(--in-focus); }
+
+/* ---------- a line of a menu ---------- */
+.menu { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.menu-row { height: 32px; padding: 0 14px; border-radius: var(--of-row); color: var(--text-2); text-align: start; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color 80ms ease-out, background-color 80ms ease-out; }
+.menu-row:focus-visible { outline-offset: -2px; }
+.menu-row:disabled { color: var(--text-off); }
+.menu-row:is(.more, [aria-current]) { display: flex; align-items: center; justify-content: space-between; padding-inline-end: 9px; }
+.menu-row[aria-current] { padding-inline-end: 8px; color: var(--text); }
+.menu-row.more svg { transform: rotate(-90deg); }
+.menu-row.more[aria-expanded="true"] { color: var(--text); background: var(--on); }
+
+/* ---------- a line of a list ---------- */
+.items { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.item { position: relative; isolation: isolate; display: flex; align-items: center; border-radius: var(--of-row); }
+.item::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--hover); opacity: 0; transition: opacity 80ms ease-out; }
+.item-main { flex: 1; min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 4px; border-radius: inherit; outline: none; color: var(--text-2); text-align: start; text-decoration: none; }
+.item-main:not(:has(> .still)) { padding-inline-start: 14px; }
+.item-main[aria-disabled] { cursor: default; }
+.item-main > span:last-child { flex: 1; min-width: 0; display: grid; justify-items: start; }
+.item[data-on="true"] .item-main { color: var(--text); }
+.item-name { max-width: 100%; line-height: 19px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--small); line-height: 16px; color: var(--text-key); }
+.item-check { flex: none; width: 24px; margin-inline-end: 4px; display: grid; place-items: center; color: var(--text); }
+:root[data-keyed] .item:has(> .item-main:focus)::before { background: var(--on); opacity: 1; }
+:root[data-keyed] .item-main:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+.still { flex: none; position: relative; width: 72px; height: 40px; display: grid; place-items: center; border-radius: var(--of-field); background: var(--row); color: var(--text-2); overflow: hidden; }
+.still img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.still:where([data-large]) { width: 100%; height: auto; aspect-ratio: 16 / 9; margin-bottom: 7px; border-radius: var(--of-row); }
+.still[data-large]::before { content: ""; position: absolute; z-index: 1; inset: 0; background: var(--hover); opacity: 0; transition: opacity 80ms ease-out; }
+.still::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--edge); }
+
+/* ---------- a line that sets something ---------- */
+/* Words and a switch end where words do, buttons and choices at the edge of the room. */
+.setting { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; height: 32px; padding-inline-start: var(--in, 14px); color: var(--text-2); text-align: start; white-space: nowrap; }
+.setting > :is(span, .switch):last-child { margin-inline-end: var(--in, 14px); }
+.setting > span:not(:first-child) { color: var(--text); font-size: var(--small); }
+.setting[data-off="true"] { opacity: 0.4; }
+.setting[data-quiet="true"] { height: 24px; color: var(--text-key); font-size: var(--small); }
+
+/* ---------- where more than a line is written ---------- */
+.text-box { display: block; width: 100%; padding: 8px 14px; border: 0; outline: 0; resize: none; border-radius: var(--of-field); background: var(--on); box-shadow: var(--field); color: var(--text); font: inherit; font-size: 13px; line-height: 18px; }
+.text-box::placeholder { color: var(--text-key); }
+.text-box:focus { box-shadow: var(--field-on); }
+
+/* ---------- one more ---------- */
+.add { position: relative; display: grid; place-items: center; height: 36px; border-radius: var(--of-row); background: var(--row); color: var(--text-2); transition: transform 160ms var(--ease), color 80ms ease-out, background-color 80ms ease-out; }
+.add:active { transform: scale(0.97); }
+.add[aria-expanded="true"] { background: var(--press); color: var(--text); }
+.add:focus-visible { outline-offset: -2px; }
+.add[aria-busy="true"] svg { opacity: 0; }
+.add[aria-busy="true"]::before { content: ""; position: absolute; width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgb(var(--ink) / 0.16); border-top-color: rgb(var(--ink) / 0.8); animation: turn 600ms linear infinite; }
+@media (hover: hover) and (pointer: fine) {
+  .add:hover { background: var(--press); color: var(--text); }
+  .button:not(:disabled, .filled):hover, .choice button:hover { color: var(--text); }
+  .button:not(:disabled):hover::before { opacity: 1; }
+  .button.filled:not(:disabled):hover { background: var(--solid-hover); }
+  .menu-row:not(:disabled):hover { color: var(--text); background: var(--on); }
+  .menu-row:not(:disabled):active { background: var(--press); }
+  .item:hover::before, a:hover > .still[data-large]::before { opacity: 1; }
+}
+@media (pointer: coarse) { .text-row input, .text-box { font-size: 16px; } .text-box { line-height: 20px; } }
+@media (prefers-reduced-motion: reduce) { :where(.float) { transition-property: opacity; @starting-style { transform: none; } } .add:active, .button:is(:active, [data-pressed]) { transform: none !important; } .choice::before, .switch::after { transition: none; } .add[aria-busy="true"]::before { animation-duration: 2s; } }

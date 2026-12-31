@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <meta name="color-scheme" content="dark">
+  <script>
+    // A browser can be told to let no page keep anything. Then this one remembers for as long as it is open.
+    for (const kept of ["localStorage", "sessionStorage"]) try { window[kept]; } catch { const all = new Map(); Object.defineProperty(window, kept, { value: { getItem: (k) => all.get(k) ?? null, setItem: (k, v) => { all.set(k, String(v)); }, removeItem: (k) => { all.delete(k); } } }); }
+    // Light or dark, before anything is drawn. src/appearance.ts calls it again when it changes.
+    function dress() {
+      const kept = localStorage.getItem("appearance") ?? "dark", now = kept === "system" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : kept;
+      document.documentElement.dataset.theme = document.querySelector("[name=color-scheme]").content = now;
+    }
+    dress();
+  </script>
+  <title>Second Unit</title>
+  <!-- The page's font, from its foundry. Nothing waits for it: until it is there, or without a connection, another stands in (styles.css). -->
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@1&amp;display=swap" media="print" onload="this.media = 'all'" referrerpolicy="no-referrer">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Crect width='240' height='240' rx='54' fill='%230a0a0a'/%3E%3Cpath transform='translate(-21.6 -21.5) scale(1.18)' d='M66.22 54L115.22 54L81.69 155L99.42 155L91.75 185L42.78 185ZM148.22 54L197.22 54L153.73 185L104.75 185L112.42 155L130.15 155Z' fill='%23fff'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

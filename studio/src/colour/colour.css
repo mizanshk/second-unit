@@ -1,0 +1,19 @@
+.row:has(> .hex) { gap: 2px; padding: 0 8px 0 0; }
+
+:is(.shades, .hues) { position: relative; border-radius: var(--of-row); box-shadow: var(--edge-picture); touch-action: none; }
+.shades { height: 152px; cursor: crosshair; }
+.hues { height: 16px; border-radius: var(--of-label); cursor: ew-resize; }
+.hues::after { content: ""; position: absolute; inset: -5px 0; }
+:is(.shades, .hues) b { position: absolute; pointer-events: none; }
+/* The ring is the one that marks the aim on the picture, the bar is a mark of the rows. */
+.shades .mark-ring { width: 16px; height: 16px; margin: -8px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--white), inset 0 0 0 3px var(--ring), 0 0 0 1px var(--ring); transition: scale 160ms var(--ease); }
+.shades:active .mark-ring { scale: 1.25; }
+.hues .here { top: 2px; bottom: 2px; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--white); box-shadow: 0 0 0 1px var(--ring); }
+
+.hex { flex: 1; min-width: 0; height: 100%; padding: 0 14px; border: 0; border-radius: inherit; background: none; color: var(--text); font: inherit; font-variant-numeric: inherit; outline: none; user-select: text; -webkit-user-select: text; cursor: text; }
+.hex ~ .button { width: 24px; }
+.row:has(> .hex:not(:focus-visible)) { outline: none; }
+.popover .row button:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+
+@media (pointer: coarse) { .hex { font-size: 16px; } .hues { height: 24px; } }
+@media (prefers-reduced-motion: reduce) { .shades .mark-ring { transition: none; } }

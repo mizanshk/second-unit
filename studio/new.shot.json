@@ -1,0 +1,7 @@
+{
+  "fps": 60, "duration": 5, "size": [3840, 2160], "interp": "spline",
+  "plate": { "widthMm": 600, "cornerPx": 20, "shadow": { "zMm": -12, "offsetPx": [0, 26], "sigmaPx": 55, "opacity": 0.55, "color": "#2a1f18" } },
+  "lens": { "focal": 85, "shutter": 180, "samples": 128, "apodize": 0.7, "mipBias": -1, "prefilter": 1 },
+  "field": { "center": "#2a2320", "edge": "#141110" },
+  "look": { "vignette": 0.12, "grain": 0.012 }
+}

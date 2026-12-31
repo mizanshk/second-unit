@@ -1,0 +1,29 @@
+/* ---------- pages with nothing else on them ---------- */
+/* The room for the prop is there before its picture is, and gives way in a low window. */
+.nothing { width: 100%; padding: 16px; display: grid; justify-items: center; text-align: center; }
+.missing .nothing h1 { font-size: 20px; line-height: 26px; font-weight: 500; letter-spacing: -0.01em; }
+.missing .nothing p { margin: 6px 0 0; }
+.nothing b { color: var(--text); font-weight: inherit; }
+.prop { width: min(480px, 100%); margin-bottom: 8px; background: center / contain no-repeat; }
+.prop[data-of="capped"] { background-image: url("./assets/props/capped-dark.webp"); }
+/* The camera is seen from close by, and its legs go off into the dark. */
+.prop:is([data-of="work"], [data-of="capped"]) { width: min(600px, 100%, max(153px, (100vh - 300px) * 1.277)); aspect-ratio: 60 / 47; mask-image: linear-gradient(black 84%, transparent 99%); }
+.prop canvas { display: block; width: 100%; height: 100%; }
+/* Its film is on black, or on white. Laid over the panel like this, only the reel, its light and its shadow show. That takes a panel nothing shines through. */
+.missing.panel { background: var(--panel-solid); }
+.prop[data-of="reel"] { height: clamp(100px, 100vh - 380px, 215px); mix-blend-mode: screen; pointer-events: none; }
+:root[data-theme="light"] .prop[data-of="capped"] { background-image: url("./assets/props/capped-light.webp"); }
+:root[data-theme="light"] .prop[data-of="reel"] { mix-blend-mode: multiply; }
+/* With the studio gone nothing can be fetched any more, so this one is in the page from the start. */
+.prop[data-of="plug"], .plug { background: url("./assets/props/plug.webp?inline") left / 92px no-repeat; }
+.prop[data-of="plug"] { width: 138px; height: 109px; background-size: contain; }
+.to-say { max-width: 100%; margin-top: 16px; padding: 6px 6px 6px 14px; border-radius: var(--of-row); background: var(--row); display: flex; align-items: center; gap: 12px; color: var(--text-2); text-align: start; }
+.to-say span { min-width: 0; overflow-wrap: anywhere; }
+.to-say .button { min-width: 60px; }
+.nothing .command { width: min(480px, 100%); margin-top: 16px; text-align: start; }
+.missing .nothing .slate { min-width: min(240px, 100%); max-width: 100%; margin-top: 12px; background: var(--row); color: var(--text-2); text-align: start; overflow-wrap: anywhere; }
+/* The person's other films. */
+.others { display: flex; justify-content: center; gap: 12px; max-width: 100%; margin-top: 22px; }
+.others a { flex: 0 1 150px; min-width: 0; border-radius: var(--of-row); color: var(--text); text-align: start; text-decoration: none; }
+.others .item-name, .others time { display: block; }
+.others time { color: var(--text-key); font-size: var(--small); }

@@ -1,0 +1,29 @@
+/* The logo is the U of the name. The home page shows the whole name, a film only the U, in the same size and at the same edge. */
+.mark { flex: none; width: 28px; height: 28px; padding: 7px; view-transition-name: mark; }
+:root[data-theme="light"] .topbar:not(:has(+ .start)) :is(.mark, .word-start, .word-end) { filter: invert(0.92); }
+.word > .home { display: flex; gap: 0; width: auto; padding: 0 9px 0 7px; }
+.word .mark { margin-inline: -6px -10.06px; }   /* the letters lean, so their boxes overlap */
+.word-start { width: 60px; height: 28px; view-transition-name: word-start; }
+.word-end { width: 22px; height: 28px; view-transition-name: word-end; }
+
+/* On the way from one to the other the U goes 61 px to where it belongs, and the letters close into it, or come out of it.
+   Their cut edge has the slant of what it follows: the side of the U, and the stem of the n. */
+@view-transition { navigation: auto; }
+::view-transition { pointer-events: none; }   /* the new page can be used at once */
+::view-transition-old(root) { animation-duration: 120ms; }
+::view-transition-new(root) { animation-duration: 180ms; animation-delay: 120ms; animation-fill-mode: both; }   /* once the letters have left its place */
+::view-transition-group(mark), ::view-transition-old(word-start), ::view-transition-new(word-start), ::view-transition-old(word-end), ::view-transition-new(word-end) { animation-duration: 340ms; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+::view-transition-old(mark) { display: none; }   /* the same picture twice */
+::view-transition-new(mark) { animation: none; }
+::view-transition-old(word-start), ::view-transition-new(word-start) { animation-name: close-start; }
+::view-transition-old(word-end), ::view-transition-new(word-end) { animation-name: close-end; }
+::view-transition-new(word-start), ::view-transition-new(word-end) { animation-direction: reverse; }
+@keyframes close-start {
+  from { clip-path: polygon(0 0, 63.4px 0, 58.4px 100%, 0 100%); }
+  to { clip-path: polygon(0 0, 2.4px 0, -2.6px 100%, 0 100%); }
+}
+@keyframes close-end {
+  from { clip-path: polygon(0 0, 29px 0, 22px 100%, -2px 100%); }
+  to { clip-path: polygon(0 0, 5px 0, -2px 100%, -2px 100%); translate: -61px 0; }
+}
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }

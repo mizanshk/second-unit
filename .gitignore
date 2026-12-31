@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+
+# Your own videos
+films/
+
+# The page, built for a package
+studio/dist/
+*.tgz
+
+# The browser window for "Film this", with the sign-ins of whoever uses it
+.browser/

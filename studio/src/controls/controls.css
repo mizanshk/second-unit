@@ -1,0 +1,8 @@
+/* Words from an agent can be any length. */
+.control-rows .label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.control-rows .row:not(.choice-row) .label { margin-inline-end: 8px; }
+.control-rows :is(.slider .value, .swatch) { flex: none; }
+.section-head > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.filming-row { flex: none; font-size: var(--small); color: var(--text-3); transition: opacity 160ms var(--ease); @starting-style { opacity: 0; } }
+.choice-row .label:has(+ .filming-row) { margin-inline-end: 8px; }
+.choice-row .filming-row { margin-inline-end: auto; }
