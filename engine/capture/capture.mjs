@@ -239,6 +239,22 @@ async function hold(what) {
 }
 await hold(page);
 page.on("framenavigated", (f) => { if (f.parentFrame()) besides(() => hold(f)); });
+// A drawing can be made in a worker, which has a clock of its own. From the first picture it asks for, that one stands still
+// as well, and goes on with the page's. A worker that draws nothing keeps its clock.
+page.on("worker", (w) => w.evaluate(() => {
+  const draw = self.requestAnimationFrame?.bind(self), running = performance.now.bind(performance);
+  if (!draw) return;
+  let held = null, last = 0, asked = new Map();
+  performance.now = () => held ?? running();
+  self.requestAnimationFrame = (f) => { held ??= running(); asked.set(++last, f); return last; };
+  self.cancelAnimationFrame = (n) => { asked.delete(n); };
+  self.__step = (dt) => held !== null && new Promise((ok) => draw(() => {
+    const now = asked; asked = new Map(); held += dt;
+    for (const f of now.values()) try { f(held); } catch (e) { reportError(e); }
+    draw(() => ok());   // by then the picture is on the page
+  }));
+}).catch(() => {}));
+const inWorkers = async (ms) => { for (let left = ms; left > 0 && page.workers().length; left -= 50) await Promise.all(page.workers().map((w) => within(w.evaluate((dt) => self.__step?.(dt), Math.min(50, left)).catch(() => {}), 1000))); };
 // A world of its own beside the page's, where the script that knows its parts runs.
 let eyes = null;
 if (REHEARSE) {
@@ -280,6 +296,7 @@ const tick = async (ms) => {
     await page.clock.runFor(ms);
     await within(holding, 1000);
     await Promise.all([page.evaluate(onward, ms), inFrames(onward, ms)]);
+    await inWorkers(ms);
     await within(Promise.all([page.evaluate(seeked), inFrames(seeked)]), 1000);
   } catch (e) { await went(e); }
   alive = Date.now();
