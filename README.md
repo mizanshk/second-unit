@@ -1,8 +1,11 @@
-https://github.com/user-attachments/assets/172797c7-47c2-4e80-9a19-86c3f0b8cadc
-
-# Second Unit
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/mizanshk/second-unit/main/.github/name-dark.svg">
+  <img src="https://raw.githubusercontent.com/mizanshk/second-unit/main/.github/name.svg" alt="Second Unit" height="34">
+</picture>
 
 Your agent makes a video of your web app or website, filmed through a real camera lens. Then you change it by hand: camera, focus, light, cuts and score.
+
+https://github.com/user-attachments/assets/172797c7-47c2-4e80-9a19-86c3f0b8cadc
 
 ## Start
 
